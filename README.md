@@ -160,8 +160,8 @@ Diabetes_diagnosis/
 
 ### 1. Clone the repository
 ```bash
-git clone https://github.com/<your-username>/Diabetes_diagnosis.git
-cd Diabetes_diagnosis
+git clone https://github.com/BehruzMaxmudov1203/diabetes-risk-predictor.git
+cd diabetes-risk-predictor
 ```
 
 ### 2. Create and activate virtual environment
@@ -244,5 +244,5 @@ Distributed under the **MIT License**. See [`LICENSE`](LICENSE) for details.
 ## 👨‍💻 Author
 
 **Behruz Maxmudov**
-* GitHub: [@behruzmaxmudov](https://github.com/behruzmaxmudov)
+* GitHub: [@BehruzMaxmudov1203](https://github.com/BehruzMaxmudov1203)
 * Email: [behruzmaxmudov263@gmail.com](mailto:behruzmaxmudov263@gmail.com)
