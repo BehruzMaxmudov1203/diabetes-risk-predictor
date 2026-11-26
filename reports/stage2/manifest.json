@@ -1,0 +1,74 @@
+{
+  "dataset_sha256": "b78029447fae2743b3218bb2b76ef0d04afe8d7e55ce2faf4d1ec82d8f8ae8ac",
+  "stage1_manifest_sha256": "dc8fdf059b151d1ac51fbb32ee5d247a57754098fb64f780d70ce2318d53f220",
+  "stage1_files_sha256": {
+    "cv_scores.png": "cf45e25487bd9a8d888d9e3b9e1040e44543731b2cada3731d673ecae85b09bc",
+    "holdout_evaluation.png": "d042c36b5211e7b7cf1028e1a786b153816c0b061282822972f56845e9f4b28c",
+    "holdout_predictions.csv": "60f820c12ac5e7f2a0efe495df3e3e9d0cc9c920687aee930a4346ffc64e599e",
+    "metrics.json": "8566001e74dd45884b3bc8b86b81279bca0d4b1ca4171a59e0811aca80acc9c9",
+    "pipeline.joblib": "eda1056c99597b30bd1c6d2e2c00198ba12159f66d5320f27a4be7191e8a3e28"
+  },
+  "original_backup_sha256": "c3c95a01d31df48452e9da74c035e7a79a8cca50645611160e1bec58b762607d",
+  "code_sha256": {
+    "stage2.py": "0f8c5c4e7a5a39cf14c67a6766a3976e3deda0be799e4e2a54a389da9fbef4ca",
+    "stage2_development.py": "6d0dc2f634157090e99b420e70c0d70666c8550537b66035769c74f455080b88",
+    "stage2_reports.py": "da2c7d341fde75bebc109ed8c705cada50dbb7c93580562a90ca5e3391942a82",
+    "stage2_statistics.py": "f7f9d8ef0ebc66c0bea39bbd275fbae49905be2b9b65a6c9ab11b376b5e648a3"
+  },
+  "python": "3.12.10",
+  "system": "Darwin",
+  "machine": "x86_64",
+  "dependencies": {
+    "joblib": "1.6.0",
+    "matplotlib": "3.11.2",
+    "numpy": "2.5.4",
+    "pandas": "3.1.1",
+    "scikit-learn": "1.9.1",
+    "scipy": "1.18.1",
+    "threadpoolctl": "3.8.0"
+  },
+  "bootstrap_seed": 2026,
+  "bootstrap_draws": 10000,
+  "subgroup_bootstrap_seeds": [
+    2027,
+    2028,
+    2029
+  ],
+  "subgroups": [
+    [
+      21,
+      29,
+      "21\u201329"
+    ],
+    [
+      30,
+      49,
+      "30\u201349"
+    ],
+    [
+      50,
+      null,
+      "50+"
+    ]
+  ],
+  "comparison_thresholds": [
+    -0.5,
+    0.0,
+    0.5
+  ],
+  "calibration_inner_fold_count": 4,
+  "calibration_inner_fold_seed_base": 420,
+  "permutation_seed_base": 4200,
+  "permutation_repeats": 20,
+  "artifacts_sha256": {
+    "analysis.json": "c71627978b61c47ec9c7b3c33c032d8d9059ca20e2aab5863e9060cd296484bd",
+    "calibration_reliability.png": "0fd292b3d19089d8c3d668b418b5f627eb09740fd44cef0f64d590c5b7df1d8e",
+    "development_oof.csv": "cbf52fabc2562797b82b2db340116f5aa63666dc355fc66a063426444373fd80",
+    "development_thresholds.png": "726fa71cab636740d0c7d9a30def12d1bb17bba590838c9b07f3ecdce624dbf4",
+    "feature_analysis.md": "85994158cbe0e265eec911c49611ba44c4f39d3a1841675a08f9cdee445392c4",
+    "robustness_report.md": "380277d1198b4e39ab3573ace364f5ccf0be23b02be58825010e140a52ea3398",
+    "statistical_evaluation.md": "08ee5c3391a47b98ffea7cfe5157f794737c2fa71bbcd22c950d88fc65de3892",
+    "subgroup_analysis.md": "475750a1e59123e79e316fba70b5332325da0e60a035f6bbe61b1f80ed7a2e8b",
+    "threshold_analysis.md": "c6c5af2cd577e3f47c56f6efe38f7571178b1e5f17fc3c0f3949dd0f792cbf25"
+  }
+}

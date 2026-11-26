@@ -52,3 +52,6 @@ ehthumbs.db
 
 # Output / Log files
 *.log
+
+# Local backup of the original checkout
+backups/

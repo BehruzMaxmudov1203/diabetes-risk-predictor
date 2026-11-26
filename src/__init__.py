@@ -1,5 +1,3 @@
-"""
-Diabetes Diagnosis & Prediction Package.
-"""
+"""Reproducible experiment on the historical Pima Indians Diabetes dataset."""
 
-__version__ = "1.0.0"
+__version__ = "2.0.0"

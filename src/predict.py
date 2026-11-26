@@ -1,81 +1,85 @@
-"""
-Inference script to predict diabetes risk for a new patient profile.
-"""
+"""Predict the historical Outcome label for a raw example."""
 
 import argparse
-import os
+import json
+from numbers import Real
+from pathlib import Path
 import sys
+
+if not __package__:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
 import joblib
 import numpy as np
+import pandas as pd
+from threadpoolctl import threadpool_limits
+
+from src.data import FEATURES, require_columns, validate_features
+from src.models import model_scores
 
 
-def predict_patient(
-    model_path: str,
-    scaler_path: str,
-    pregnancies: float,
-    glucose: float,
-    blood_pressure: float,
-    skin_thickness: float,
-    insulin: float,
-    bmi: float,
-    dpf: float,
-    age: float,
-) -> None:
-    if not os.path.exists(model_path) or not os.path.exists(scaler_path):
-        print(f"[ERROR] Trained model or scaler not found at '{model_path}'.")
-        print("Please run `python src/train.py` first to train and save the model.")
-        sys.exit(1)
-
-    model = joblib.load(model_path)
-    scaler = joblib.load(scaler_path)
-
-    features = np.array(
-        [[pregnancies, glucose, blood_pressure, skin_thickness, insulin, bmi, dpf, age]]
-    )
-    scaled_features = scaler.transform(features)
-
-    prob = model.predict_proba(scaled_features)[0][1]
-    prediction = int(prob >= 0.5)
-
-    status = "DIABETIC (Risk High)" if prediction == 1 else "HEALTHY (Risk Low)"
-    print("\n" + "=" * 45)
-    print("PATIENT SCREENING REPORT")
-    print("=" * 45)
-    print(f"Glucose: {glucose} mg/dL | BMI: {bmi} | Age: {age}")
-    print(f"Diabetes Probability : {prob * 100:.2f}%")
-    print(f"Predicted Diagnosis   : {status}")
-    print("=" * 45)
+ARGUMENTS = (
+    ("pregnancies", "Pregnancies"),
+    ("glucose", "Glucose"),
+    ("bp", "BloodPressure"),
+    ("skin", "SkinThickness"),
+    ("insulin", "Insulin"),
+    ("bmi", "BMI"),
+    ("dpf", "DiabetesPedigreeFunction"),
+    ("age", "Age"),
+)
 
 
-def main() -> None:
+def predict_outcome(pipeline, measurements):
+    """Validate one raw row, then use the fitted pipeline for label and score."""
+    require_columns(measurements, FEATURES)
+    for name, value in measurements.items():
+        if value is None:
+            continue
+        if isinstance(value, (bool, np.bool_)) or not isinstance(value, Real):
+            raise ValueError(f"{name} must be a finite number or an explicit null")
+        try:
+            finite = np.isfinite(float(value))
+        except OverflowError:
+            finite = False
+        if not finite:
+            raise ValueError(f"{name} must be a finite number")
+    features = validate_features(pd.DataFrame([measurements], columns=FEATURES))
+    with threadpool_limits(limits=1):
+        predicted = pipeline.predict(features)
+        scores, score_kind = model_scores(pipeline, features)
+    return {
+        "predicted_outcome": int(predicted[0]),
+        "model_score": float(scores[0]),
+        "score_kind": score_kind,
+    }
+
+
+def parse_measurement(value):
+    if value.lower() == "missing":
+        return None
+    try:
+        return float(value)
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError("enter a number or 'missing'") from exc
+
+
+def main():
     parser = argparse.ArgumentParser(
-        description="Predict diabetes diagnosis for a patient."
+        description=__doc__, epilog="Educational benchmark only. No clinical use.",
     )
-    parser.add_argument("--model", type=str, default="models/best_diabetes_model.joblib")
-    parser.add_argument("--scaler", type=str, default="models/scaler.joblib")
-    parser.add_argument("--pregnancies", type=float, default=2)
-    parser.add_argument("--glucose", type=float, required=True, help="Glucose level (mg/dL)")
-    parser.add_argument("--bp", type=float, default=70, help="Blood Pressure (mm Hg)")
-    parser.add_argument("--skin", type=float, default=20, help="Skin Thickness (mm)")
-    parser.add_argument("--insulin", type=float, default=80, help="Insulin (mu U/ml)")
-    parser.add_argument("--bmi", type=float, required=True, help="Body Mass Index")
-    parser.add_argument("--dpf", type=float, default=0.47, help="Diabetes Pedigree Function")
-    parser.add_argument("--age", type=float, required=True, help="Patient Age")
-
+    parser.add_argument("--model", type=Path, default=Path("reports/run-1/pipeline.joblib"),
+                        help="Path to a trusted fitted pipeline")
+    for option, feature in ARGUMENTS:
+        parser.add_argument(f"--{option}", type=parse_measurement, required=True, help=feature)
     args = parser.parse_args()
 
-    predict_patient(
-        model_path=args.model,
-        scaler_path=args.scaler,
-        pregnancies=args.pregnancies,
-        glucose=args.glucose,
-        blood_pressure=args.bp,
-        skin_thickness=args.skin,
-        insulin=args.insulin,
-        bmi=args.bmi,
-        dpf=args.dpf,
-        age=args.age,
-    )
+    try:
+        model = joblib.load(args.model)
+        result = predict_outcome(model, {feature: getattr(args, option) for option, feature in ARGUMENTS})
+    except (OSError, ValueError) as exc:
+        parser.error(str(exc))
+    print(json.dumps(result, allow_nan=False))
 
 
 if __name__ == "__main__":

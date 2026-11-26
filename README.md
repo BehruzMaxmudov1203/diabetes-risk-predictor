@@ -1,248 +1,76 @@
-# 🩺 Diabetes Diagnosis & Early Risk Prediction using Machine Learning
+# Diabetes Risk Predictor
 
-[![Python](https://img.shields.io/badge/Python-3.8%2B-blue.svg?logo=python&logoColor=white)](https://www.python.org/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Scikit-Learn](https://img.shields.io/badge/scikit--learn-F7931E?logo=scikit-learn&logoColor=white)](https://scikit-learn.org/)
-[![Pandas](https://img.shields.io/badge/Pandas-150458?logo=pandas&logoColor=white)](https://pandas.pydata.org/)
-[![Status](https://img.shields.io/badge/Status-Completed-success.svg)]()
+This educational machine-learning research project predicts the historical binary `Outcome` label in the Pima Indians Diabetes dataset. The prediction refers only to that dataset label and carries no diagnostic interpretation. The project is **not intended for diagnosis, screening, treatment, or clinical decisions**.
 
-> An end-to-end Machine Learning project designed to detect diabetes early based on diagnostic medical measurements. Includes clinical data cleaning, exploratory data analysis, multi-model benchmarking, interpretability analysis, and a modular Python inference pipeline.
+## Reproduce the benchmark
 
----
-
-## 📑 Table of Contents
-- [Overview](#-overview)
-- [Dataset Description](#-dataset-description)
-- [Methodology & Architecture](#-methodology--architecture)
-- [Exploratory Data Analysis (EDA)](#-exploratory-data-analysis-eda)
-- [Model Performance & Evaluation](#-model-performance--evaluation)
-- [Feature Importance & Clinical Insights](#-feature-importance--clinical-insights)
-- [Project Directory Structure](#-project-directory-structure)
-- [Installation & Quickstart](#-installation--quickstart)
-- [CLI Inference](#-cli-inference)
-- [Roadmap & Next Steps](#-roadmap--next-steps)
-- [License](#-license)
-- [Author](#-author)
-
----
-
-## 📌 Overview
-
-Diabetes mellitus is a chronic metabolic disorder affecting hundreds of millions of people worldwide. Early diagnosis is critical to avoid severe complications such as cardiovascular disease, neuropathy, and kidney failure.
-
-This project uses diagnostic measurements from female patients (at least 21 years old of Pima Indian heritage) to predict whether a patient has diabetes. The primary evaluation metric is **ROC-AUC (Receiver Operating Characteristic - Area Under Curve)**, which guarantees optimal discrimination between diabetic and healthy individuals even under class imbalance.
-
----
-
-## 📊 Dataset Description
-
-The dataset consists of **768 observations** and **9 attributes**:
-
-| Feature Name | Description | Type | Physiological Note |
-| :--- | :--- | :--- | :--- |
-| **`Pregnancies`** | Number of times pregnant | Integer | Can legitimately be 0 |
-| **`Glucose`** | Plasma glucose concentration (2 hrs in an oral glucose tolerance test) | Float | `0` represents a missing measurement |
-| **`BloodPressure`** | Diastolic blood pressure (mm Hg) | Float | `0` represents a missing measurement |
-| **`SkinThickness`** | Triceps skin fold thickness (mm) | Float | `0` represents a missing measurement |
-| **`Insulin`** | 2-Hour serum insulin (mu U/ml) | Float | `0` represents a missing measurement |
-| **`BMI`** | Body mass index ($weight\ in\ kg / (height\ in\ m)^2$) | Float | `0` represents a missing measurement |
-| **`DiabetesPedigreeFunction`** | Genetic score estimating diabetes risk based on family history | Float | Continuous genetic score |
-| **`Age`** | Age in years | Integer | Continuous |
-| **`Outcome`** | Target variable | Binary | **`0`**: Healthy, **`1`**: Diabetic |
-
----
-
-## ⚙️ Methodology & Architecture
-
-```mermaid
-flowchart LR
-    A["Raw Data\n(768 samples)"] --> B["Clinical Data Imputation\n(Replace invalid 0s with median)"]
-    B --> C["Stratified Train/Test Split\n(80% Train / 20% Test)"]
-    C --> D["Feature Scaling\n(StandardScaler)"]
-    D --> E["Model Training & Tuning\n(Logistic Regression, RF, SVM)"]
-    E --> F["Evaluation\n(ROC-AUC, Confusion Matrix)"]
-    F --> G["Model Export & CLI Inference\n(joblib)"]
-```
-
-1. **Physiologically Informed Imputation**:
-   Biological parameters such as *Glucose*, *BloodPressure*, *SkinThickness*, *Insulin*, and *BMI* cannot realistically be zero for a living patient. These invalid zero entries were mapped to `NaN` and imputed using the median of each respective column to preserve sample size without corrupting statistical distributions.
-2. **Stratified Splitting**:
-   Data was partitioned into 80% training and 20% testing sets using stratified sampling to preserve the 65:35 class distribution.
-3. **Feature Scaling**:
-   Standardization (`StandardScaler`) was applied to prevent distance-sensitive algorithms (SVM, Logistic Regression) from being skewed by different measurement scales.
-4. **Model Comparison**:
-   Three distinct machine learning paradigms were trained and evaluated:
-   - Linear Parametric: **Logistic Regression**
-   - Ensemble Tree-Based: **Random Forest Classifier**
-   - Maximum Margin: **Support Vector Classifier (SVC)**
-
----
-
-## 📈 Exploratory Data Analysis (EDA)
-
-### 1. Patient Class Distribution
-The dataset shows mild class imbalance: 500 healthy patients (Outcome = 0) vs. 268 diabetic patients (Outcome = 1). Stratified sampling and ROC-AUC evaluation account for this distribution.
-
-<p align="center">
-  <img src="assets/target_distribution.png" width="550" alt="Target Distribution">
-</p>
-
-### 2. Glucose Concentration vs Diabetes Diagnosis
-Patients diagnosed with diabetes exhibit significantly higher plasma glucose levels compared to non-diabetic individuals.
-
-<p align="center">
-  <img src="assets/glucose_distribution.png" width="750" alt="Glucose Distribution">
-</p>
-
----
-
-## 🏆 Model Performance & Evaluation
-
-Models were benchmarked using Stratified 5-Fold cross-validation and tested on unseen evaluation samples:
-
-| Model | Test ROC-AUC | Interpretability | Primary Advantage |
-| :--- | :---: | :---: | :--- |
-| **Support Vector Machine (SVC)** | **~0.825** | Medium | High separation margin in standardized space |
-| **Logistic Regression** | **~0.822** | **Very High** | Direct odds-ratio clinical interpretation |
-| **Random Forest** | **~0.819** | Medium | Captures non-linear feature interactions |
-
-### Confusion Matrix & ROC Curve (Best Model)
-
-<p align="center">
-  <img src="assets/model_evaluation.png" width="900" alt="Confusion Matrix and ROC Curve">
-</p>
-
-The model achieves strong discrimination with an AUC of **~0.82**, correctly identifying true diabetic cases while minimizing false negatives.
-
----
-
-## 🔍 Feature Importance & Clinical Insights
-
-To ensure clinical transparency, we examine the standardized coefficients from Logistic Regression:
-
-<p align="center">
-  <img src="assets/feature_importance.png" width="750" alt="Feature Importance">
-</p>
-
-### Key Clinical Findings:
-1. **Glucose** is the single strongest positive predictor of diabetes diagnosis ($\beta > 1.0$).
-2. **BMI (Body Mass Index)** is the second strongest determinant, confirming obesity as a primary modifiable risk factor.
-3. **Diabetes Pedigree Function (Genetics)** and **Age** are consistent secondary drivers.
-4. **Clinical Actionability**: Healthcare providers can deploy this pipeline as a preliminary screening mechanism to prioritize patients for oral glucose tolerance testing, reducing diagnostic turnaround time and medical expenses.
-
----
-
-## 📁 Project Directory Structure
-
-```
-Diabetes_diagnosis/
-├── .gitignore                   # Git ignore configurations
-├── LICENSE                      # MIT Open Source License
-├── README.md                    # Project documentation & visual summary
-├── requirements.txt             # Python dependencies
-├── Diabetes_diagnosis.ipynb     # Interactive Jupyter research notebook
-├── assets/                      # High-resolution plots for reports & README
-│   ├── feature_importance.png
-│   ├── glucose_distribution.png
-│   ├── model_evaluation.png
-│   └── target_distribution.png
-├── data/
-│   └── diabetes.csv             # Pima Indians diabetes dataset
-└── src/
-    ├── __init__.py
-    ├── train.py                 # Pipeline: data loading, preprocessing, model training & export
-    └── predict.py               # CLI tool for single-patient diagnosis inference
-```
-
----
-
-## 🚀 Installation & Quickstart
-
-### 1. Clone the repository
-```bash
-git clone https://github.com/BehruzMaxmudov1203/diabetes-risk-predictor.git
-cd diabetes-risk-predictor
-```
-
-### 2. Create and activate virtual environment
-```bash
-# On Linux / macOS
-python3 -m venv venv
-source venv/bin/activate
-
-# On Windows
-python -m venv venv
-venv\Scripts\activate
-```
-
-### 3. Install dependencies
-```bash
-pip install --upgrade pip
-pip install -r requirements.txt
-```
-
-### 4. Run the Jupyter Notebook
-```bash
-jupyter lab Diabetes_diagnosis.ipynb
-```
-
-### 5. Run the Modular Training Pipeline
-```bash
-python src/train.py --data data/diabetes.csv --save-dir models
-```
-
----
-
-## 💻 CLI Inference
-
-You can predict the diabetes risk for a new patient profile directly from your terminal:
+Use CPython **3.12.10** and run from the repository root. The [requirements file](requirements.txt) pins the benchmark and notebook dependencies, including transitive dependencies. The recorded runs used macOS on x86-64.
 
 ```bash
-python src/predict.py \
-  --glucose 175 \
-  --bmi 34.2 \
-  --age 46 \
-  --pregnancies 3 \
-  --bp 78 \
-  --skin 25 \
-  --insulin 120 \
-  --dpf 0.58
+python3.12 --version
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m unittest discover -s tests -v
+python -m src.train --data data/diabetes.csv --output reports/reproduction
 ```
 
-**Sample Output:**
+Choose a fresh output directory for each run. Training requires a local CSV and reports an error if it is missing. The output includes a fitted `pipeline.joblib`, a manifest with hashes and row splits, JSON metrics, holdout predictions, and PNG figures rendered from the recorded metrics and predictions. Review the [notebook](Diabetes_diagnosis.ipynb) for the fold scores and plots, and the [Stage 1 report](reports/stage1-audit.md) for the audit and run comparison. The notebook displays the saved run by default and can start the same benchmark with its `RUN_NEW` option.
+
+## Dataset and data contract
+
+The local CSV contains 768 rows, eight numeric predictors, and one binary target. There are 500 rows labeled `Outcome = 0` and 268 labeled `Outcome = 1`. The historical cohort comprises women of Pima heritage aged 21 or older living near Phoenix, Arizona. NIDDK collected the original data. Vincent Sigillito donated the historical database to the UCI archive. The acquisition path of this repository's CSV is unverified. [Smith et al. (1988)](https://pmc.ncbi.nlm.nih.gov/articles/PMC2245318/) · [Historical dataset documentation](https://search.r-project.org/CRAN/refmans/mlbench/help/PimaIndiansDiabetes.html) · [Archived UCI dataset description](https://wisostat.uni-koeln.de/fileadmin/sites/statistik/Datenportal/data_descriptions/diabetes.pdf)
+
+Redistribution rights for the bundled CSV remain unverified. The `mlbench` maintainers report that they and UCI stopped distributing the original data after concerns about informed consent. The repository's MIT license covers the software and its associated documentation. [Current mlbench documentation](https://cran.r-universe.dev/mlbench/doc/manual.html#synthetic-diabetes-database) · [MIT license](LICENSE)
+
+SHA-256 of `data/diabetes.csv` is `b78029447fae2743b3218bb2b76ef0d04afe8d7e55ce2faf4d1ec82d8f8ae8ac`.
+
+| Predictor | Recorded measurement | Accepted bounds | Raw missing | Missing after zero conversion | Missing after imputation |
+| --- | --- | ---: | ---: | ---: | ---: |
+| `Pregnancies` | Number of pregnancies | 0–30, whole number | 0 | 0 | 0 |
+| `Glucose` | Two-hour oral glucose tolerance test plasma glucose | 1–500 | 0 | 5 | 0 |
+| `BloodPressure` | Diastolic blood pressure, mm Hg | 1–200 | 0 | 35 | 0 |
+| `SkinThickness` | Triceps skinfold thickness, mm | 1–150 | 0 | 227 | 0 |
+| `Insulin` | Two-hour serum insulin, µU/mL | 1–1500 | 0 | 374 | 0 |
+| `BMI` | Body mass index, kg/m² | 1–100 | 0 | 11 | 0 |
+| `DiabetesPedigreeFunction` | Diabetes pedigree function | 0–5 | 0 | 0 | 0 |
+| `Age` | Age in years | 21–120, whole number | 0 | 0 | 0 |
+
+The bounds are fixed project input checks and carry no clinical interpretation. Glucose, blood pressure, skin thickness, insulin, and BMI also accept zero or an explicit missing value. The fitted pipeline converts those zero sentinels to missing and uses learned medians for those entries. Zero pregnancies is valid in all 111 rows where it occurs. The binary `Outcome` column is kept out of preprocessing.
+
+## Evaluation
+
+The benchmark uses a stratified 80/20 development/holdout split with seed 42. Five shuffled stratified folds on the 614 development rows compare a most-frequent Dummy baseline, Logistic Regression, Random Forest, and Support Vector Classifier. Each training fold fits its own median imputer and scaler inside the candidate's pipeline. Highest mean CV macro F1 determines the winner. Mean CV ROC-AUC breaks a tie, followed by candidate order for an exact tie. Candidate hyperparameters are fixed. Only the winner is refitted on the full development data and evaluated on the 154-row holdout.
+
+| Candidate | CV macro F1, mean ± SD | CV ROC-AUC, mean ± SD |
+| --- | ---: | ---: |
+| Dummy | 0.3945 ± 0.0008 | 0.5000 ± 0.0000 |
+| **Logistic Regression** | **0.7509 ± 0.0194** | **0.8434 ± 0.0185** |
+| Random Forest | 0.7294 ± 0.0155 | 0.8154 ± 0.0230 |
+| Support Vector Classifier | 0.7439 ± 0.0110 | 0.8333 ± 0.0228 |
+
+The selected Logistic Regression pipeline achieved **0.6651 macro F1**, **0.8130 ROC-AUC**, and **0.6733 average precision** on the holdout. It recovered 27 of the 54 records labeled `Outcome = 1`. ROC-AUC measures ranking across thresholds and does not guarantee optimal discrimination. The holdout is small, drawn from the same historical cohort, and has no external, temporal, or participant-level validation. The CSV has no measurement dates or patient identifiers, so it cannot establish measurement timing or participant independence. Coefficients or feature importance describe a fitted model's associations and cannot establish a causal effect. [Full recorded metrics](reports/run-1/metrics.json) · [Holdout figure](reports/run-1/holdout_evaluation.png)
+
+The Stage 1 holdout may overlap records previously inspected during legacy model selection. Its metrics are historical benchmark evidence, and external validation has not been performed.
+
+## Stage 2 reliability analysis
+
+Stage 2 estimates uncertainty from the frozen holdout predictions and uses development folds to study threshold trade-offs, sigmoid calibration, and feature dependence. The age-group analysis is exploratory. The default threshold and inference interface remain in use. Sigmoid calibration was evaluated for the historical label and was not adopted.
+
+```bash
+python -m src.stage2 --output reports/stage2-reproduction
 ```
-=============================================
-PATIENT SCREENING REPORT
-=============================================
-Glucose: 175.0 mg/dL | BMI: 34.2 | Age: 46.0
-Diabetes Probability : 81.34%
-Predicted Diagnosis   : DIABETIC (Risk High)
-=============================================
+
+Use a fresh output directory. The reproduction command verifies the frozen Stage 1 artifacts included in the repository. When the original audit backup is present locally, it verifies that archive too. [Statistical evaluation and calibration](reports/stage2/statistical_evaluation.md) · [Threshold analysis](reports/stage2/threshold_analysis.md) · [Feature analysis](reports/stage2/feature_analysis.md) · [Age-group analysis](reports/stage2/subgroup_analysis.md) · [Robustness report](reports/stage2/robustness_report.md) · [Stage 2 audit](reports/stage2/stage2-audit.md)
+
+## Run inference on a raw example
+
+Pass all eight fields. Use the literal `missing` for an unavailable glucose, blood pressure, skin thickness, insulin, or BMI measurement. Other missing fields, nonnumeric or nonfinite values, and values outside the documented bounds are rejected. Load only a pipeline file from a trusted source.
+
+```bash
+python -m src.predict --model reports/run-1/pipeline.joblib \
+  --pregnancies 0 --glucose 175 --bp 78 --skin missing \
+  --insulin 120 --bmi 34.2 --dpf 0.58 --age 46
 ```
 
----
-
-## 🔮 Roadmap & Next Steps
-
-- [x] Medical data cleaning & median imputation of invalid 0s
-- [x] Multi-model training (Logistic Regression, Random Forest, SVM)
-- [x] ROC-AUC model evaluation & confusion matrix
-- [x] Modular CLI training and inference scripts
-- [ ] Implement XGBoost / LightGBM with Hyperopt parameter search
-- [ ] Address class imbalance using SMOTE or focal loss
-- [ ] Deploy an interactive web application using **Streamlit**
-- [ ] Containerize application with **Docker**
-
----
-
-## 📄 License
-
-Distributed under the **MIT License**. See [`LICENSE`](LICENSE) for details.
-
----
-
-## 👨‍💻 Author
-
-**Behruz Maxmudov**
-* GitHub: [@BehruzMaxmudov1203](https://github.com/BehruzMaxmudov1203)
-* Email: [behruzmaxmudov263@gmail.com](mailto:behruzmaxmudov263@gmail.com)
+`predicted_outcome` is the fitted classifier's predicted historical label. `model_score` is a signed decision margin for the saved Logistic Regression model. Higher scores rank examples toward `Outcome = 1`. The decision margin is not a probability.
